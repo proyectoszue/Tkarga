@@ -351,13 +351,14 @@ class Hr_payslip(models.Model):
 
                         localdict.update({'leaves':  BrowsableObject(employee.id, leaves, self.env)})
                         amount, qty, rate = self.compute_salary_rule_amount(rule, localdict)
-                        self.take_rule_calculation_detail(localdict)
+                        rule_detail = self.take_rule_calculation_detail(localdict)
                         # Liquidación de vacaciones: se paga el día 31
                         if inherit_nomina != 0:
                             qty = float(days_vacations_business or 0) + float(days_vacations_holidays or 0)
                         else:
                             qty = (float(days_vacations_business or 0) + float(days_vacations_holidays or 0) + float(days_vacations_31_business or 0) + float(days_vacations_31_holidays or 0))
-                        amount = round(amount,0) if round_payroll == False else round(amount, 2)#Se redondean los decimales de todas las reglas
+                        # No redondear el día: así base = día×30 queda cerrada (ej. 2.500.000); el total sí se redondea
+                        vacation_amount_base = rule_detail.get('amount_base') or (amount * 30)
                         #check if there is already a rule computed with that code
                         previous_amount = rule.code in localdict and localdict[rule.code] or 0.0
                         #set/overwrite the amount computed for this rule in the localdict
@@ -424,19 +425,19 @@ class Hr_payslip(models.Model):
                                 'note': rule.note,
                                 'initial_accrual_date': initial_accrual_date,
                                 'final_accrual_date': final_accrual_date,
-                                'amount_base': amount*30,
+                                'amount_base': vacation_amount_base,
                                 'z_calculation_base_components': [
                                     {
                                         'name': _('Valor día'),
                                         'amount': amount,
                                         'origin': _('regla'),
-                                        'motive': _('Cálculo realizado por la regla salarial'),
+                                        'motive': _('Cálculo realizado por la regla salarial (sin redondear el día)'),
                                         'period_from': initial_accrual_date.isoformat() if initial_accrual_date else False,
                                         'period_to': final_accrual_date.isoformat() if final_accrual_date else False,
                                     },
                                     {
                                         'name': _('Equivalente mensual (× 30)'),
-                                        'amount': amount * 30,
+                                        'amount': vacation_amount_base,
                                         'origin': _('regla'),
                                         'motive': _('Valor día × 30'),
                                         'period_from': initial_accrual_date.isoformat() if initial_accrual_date else False,
@@ -473,8 +474,9 @@ class Hr_payslip(models.Model):
 
                         localdict.update({'leaves':  BrowsableObject(employee.id, leaves, self.env)})
                         amount, qty, rate = self.compute_salary_rule_amount(rule, localdict)
-                        self.take_rule_calculation_detail(localdict)
-                        amount = round(amount,0) if round_payroll == False else round(amount, 2)#Se redondean los decimales de todas las reglas
+                        rule_detail = self.take_rule_calculation_detail(localdict)
+                        # No redondear el día: así base = día×30 queda cerrada; el total sí se redondea
+                        vacation_amount_base = rule_detail.get('amount_base') or (amount * 30)
                         #check if there is already a rule computed with that code
                         previous_amount = rule.code in localdict and localdict[rule.code] or 0.0
                         #set/overwrite the amount computed for this rule in the localdict
@@ -533,7 +535,7 @@ class Hr_payslip(models.Model):
                                 initial_accrual_date, int(days) + int(dias_ausencias))
 
                         # create/overwrite the rule in the temporary results
-                        if amount != 0:                    
+                        if amount != 0:
                             result[str(id_leave)+'_'+rule.code] = {
                                 'sequence': rule.sequence,
                                 'code': rule.code,
@@ -541,19 +543,19 @@ class Hr_payslip(models.Model):
                                 'note': rule.note,
                                 'initial_accrual_date': initial_accrual_date,
                                 'final_accrual_date': final_accrual_date,
-                                'amount_base': amount*30,
+                                'amount_base': vacation_amount_base,
                                 'z_calculation_base_components': [
                                     {
                                         'name': _('Valor día'),
                                         'amount': amount,
                                         'origin': _('regla'),
-                                        'motive': _('Cálculo realizado por la regla salarial'),
+                                        'motive': _('Cálculo realizado por la regla salarial (sin redondear el día)'),
                                         'period_from': initial_accrual_date.isoformat() if initial_accrual_date else False,
                                         'period_to': final_accrual_date.isoformat() if final_accrual_date else False,
                                     },
                                     {
                                         'name': _('Equivalente mensual (× 30)'),
-                                        'amount': amount * 30,
+                                        'amount': vacation_amount_base,
                                         'origin': _('regla'),
                                         'motive': _('Valor día × 30'),
                                         'period_from': initial_accrual_date.isoformat() if initial_accrual_date else False,

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="FacturaTech_ne_upload_xml" model="zue.request.ws">
+            <field name="name">FacturaTech_ne_upload_xml</field>
+            <field name="server_url">https://ws-nomina.facturatech.co/v1/pro/index.php?wsdl</field>
+            <field name="active">True</field>
+            <field name="body">
+                &lt;Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/"&gt;
+                    &lt;Body&gt;
+                        &lt;FtechAction.uploadDocument xmlns="urn:https://ws-nomina.facturatech.co/v1/pro/"&gt;
+                            &lt;username&gt;ZUE_PARAMETER&lt;/username&gt;
+                            &lt;password&gt;ZUE_PARAMETER&lt;/password&gt;
+                            &lt;xmlBase64&gt;ZUE_PARAMETER&lt;/xmlBase64&gt;
+                        &lt;/FtechAction.uploadDocument&gt;
+                    &lt;/Body&gt;
+                &lt;/Envelope&gt;
+            </field>
+            <field name="method">POST</field>
+        </record>
+
+        <record id="FacturaTech_ne_status_document" model="zue.request.ws">
+            <field name="name">FacturaTech_ne_status_document</field>
+            <field name="server_url">https://ws-nomina.facturatech.co/v1/pro/index.php?wsdl</field>
+            <field name="active">True</field>
+            <field name="body">
+                &lt;Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/"&gt;
+                    &lt;Body&gt;
+                        &lt;FtechAction.documentStatus xmlns="urn:https://ws-nomina.facturatech.co/v1/pro/"&gt;
+                            &lt;username&gt;ZUE_PARAMETER&lt;/username&gt;
+                            &lt;password&gt;ZUE_PARAMETER&lt;/password&gt;
+                            &lt;transaccionID&gt;ZUE_PARAMETER&lt;/transaccionID&gt;
+                        &lt;/FtechAction.documentStatus&gt;
+                    &lt;/Body&gt;
+                &lt;/Envelope&gt;
+            </field>
+            <field name="method">POST</field>
+        </record>
+
+        <record id="FacturaTech_ne_download_file_document" model="zue.request.ws">
+            <field name="name">FacturaTech_ne_download_file_document</field>
+            <field name="server_url">https://ws-nomina.facturatech.co/v1/pro/index.php?wsdl</field>
+            <field name="active">True</field>
+            <field name="body">
+                &lt;Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/"&gt;
+                    &lt;Body&gt;
+                        &lt;FtechAction.downloadPDF xmlns="urn:https://ws-nomina.facturatech.co/v1/pro/"&gt;
+                            &lt;username&gt;ZUE_PARAMETER&lt;/username&gt;
+                            &lt;password&gt;ZUE_PARAMETER&lt;/password&gt;
+                            &lt;prefix&gt;ZUE_PARAMETER&lt;/prefix&gt;
+                            &lt;number&gt;ZUE_PARAMETER&lt;/number&gt;
+                        &lt;/FtechAction.downloadPDF&gt;
+                    &lt;/Body&gt;
+                &lt;/Envelope&gt;
+            </field>
+            <field name="method">POST</field>
+        </record>
+
+        <record id="FacturaTech_ne_get_cune" model="zue.request.ws">
+            <field name="name">FacturaTech_ne_get_cune</field>
+            <field name="server_url">https://ws-nomina.facturatech.co/v1/pro/index.php?wsdl</field>
+            <field name="active">True</field>
+            <field name="body">
+                &lt;Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/"&gt;
+                    &lt;Body&gt;
+                        &lt;FtechAction.downloadCUNE xmlns="urn:https://ws-nomina.facturatech.co/v1/pro/"&gt;
+                            &lt;username&gt;ZUE_PARAMETER&lt;/username&gt;
+                            &lt;password&gt;ZUE_PARAMETER&lt;/password&gt;
+                            &lt;prefix&gt;ZUE_PARAMETER&lt;/prefix&gt;
+                            &lt;number&gt;ZUE_PARAMETER&lt;/number&gt;
+                        &lt;/FtechAction.downloadCUNE&gt;
+                    &lt;/Body&gt;
+                &lt;/Envelope&gt;
+            </field>
+            <field name="method">POST</field>
+        </record>
+
+        <record id="FacturaTech_ne_upload_xml_username" model="zue.request.parameters.ws">
+            <field name="parameter_name">username</field>
+            <field name="parameter_value">ZUE_PARAMETER</field>
+            <field name="without_name">False</field>
+            <field name="ws_id" ref="FacturaTech_ne_upload_xml"/>
+        </record>
+        <record id="FacturaTech_ne_upload_xml_password" model="zue.request.parameters.ws">
+                    <field name="parameter_name">password</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_upload_xml"/>
+        </record>
+        <record id="FacturaTech_ne_upload_xml_xmlBase64" model="zue.request.parameters.ws">
+                    <field name="parameter_name">xmlBase64</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_upload_xml"/>
+        </record>
+        <record id="FacturaTech_ne_status_document_username" model="zue.request.parameters.ws">
+                    <field name="parameter_name">username</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_status_document"/>
+        </record>
+        <record id="FacturaTech_ne_status_document_password" model="zue.request.parameters.ws">
+                    <field name="parameter_name">password</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_status_document"/>
+        </record>
+        <record id="FacturaTech_ne_status_document_transaccionID" model="zue.request.parameters.ws">
+                    <field name="parameter_name">transaccionID</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_status_document"/>
+        </record>
+        <record id="FacturaTech_ne_download_file_document_username" model="zue.request.parameters.ws">
+                    <field name="parameter_name">username</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_download_file_document"/>
+        </record>
+        <record id="FacturaTech_ne_download_file_document_password" model="zue.request.parameters.ws">
+                    <field name="parameter_name">password</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_download_file_document"/>
+        </record>
+        <record id="FacturaTech_ne_download_file_document_prefix" model="zue.request.parameters.ws">
+                    <field name="parameter_name">prefix</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_download_file_document"/>
+        </record>
+        <record id="FacturaTech_ne_download_file_document_number" model="zue.request.parameters.ws">
+                    <field name="parameter_name">number</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_download_file_document"/>
+        </record>
+        <record id="FacturaTech_ne_get_cune_username" model="zue.request.parameters.ws">
+                    <field name="parameter_name">username</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_get_cune"/>
+        </record>
+        <record id="FacturaTech_ne_get_cune_password" model="zue.request.parameters.ws">
+                    <field name="parameter_name">password</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_get_cune"/>
+        </record>
+        <record id="FacturaTech_ne_get_cune_prefix" model="zue.request.parameters.ws">
+                    <field name="parameter_name">prefix</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_get_cune"/>
+        </record>
+        <record id="FacturaTech_ne_get_cune_number" model="zue.request.parameters.ws">
+                    <field name="parameter_name">number</field>
+                    <field name="parameter_value">ZUE_PARAMETER</field>
+                    <field name="without_name">False</field>
+                    <field name="ws_id" ref="FacturaTech_ne_get_cune"/>
+        </record>
+
+    </data>
+</odoo>

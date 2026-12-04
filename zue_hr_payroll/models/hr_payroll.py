@@ -598,6 +598,10 @@ class Hr_payslip(models.Model):
     date_prima = fields.Date('Fecha liquidación de prima')
     date_cesantias = fields.Date('Fecha liquidación de cesantías')
     date_vacaciones = fields.Date('Fecha liquidación de vacaciones')
+    # Valores originales de hr.version para restaurar al reversar liq. de contrato
+    z_original_retirement_date = fields.Date(string='Fecha retiro original', copy=False)
+    z_original_contract_date_end = fields.Date(string='Fecha fin contrato original', copy=False)
+    z_contract_dates_from_liquidation = fields.Boolean(string='Fechas aplicadas por liquidación', default=False, copy=False)
 
     @api.depends('analytic_distribution', 'version_id.analytic_distribution')
     def _compute_analytic_account_distribution(self):
@@ -621,15 +625,52 @@ class Hr_payslip(models.Model):
                     best_analytic_id = analytic_id_int
             payslip.z_analytic_account_id = best_analytic_id or False
 
+    def apply_contract_dates_liquidation(self):
+        """Guarda fechas originales del contrato y asigna retirement_date/contract_date_end = date_liquidacion."""
+        for record in self.filtered(lambda p: p.struct_id.process == 'contrato' and p.date_liquidacion and p.version_id):
+            version = record.version_id
+            if not record.z_contract_dates_from_liquidation:
+                record.write({
+                    'z_original_retirement_date': version.retirement_date,
+                    'z_original_contract_date_end': version.contract_date_end,
+                    'z_contract_dates_from_liquidation': True,
+                })
+            version.write({
+                'retirement_date': record.date_liquidacion,
+                'contract_date_end': record.date_liquidacion,
+            })
+
+    def restore_contract_dates_liquidation(self):
+        """Restaura retirement_date/contract_date_end a los valores previos a la liquidación."""
+        to_restore = self.filtered(lambda p: p.struct_id.process == 'contrato' and p.z_contract_dates_from_liquidation)
+        for payslip in to_restore:
+            if payslip.version_id:
+                payslip.version_id.write({
+                    'retirement_date': payslip.z_original_retirement_date,
+                    'contract_date_end': payslip.z_original_contract_date_end,
+                })
+        if to_restore:
+            # Evita reentrar lógica de restauración al limpiar flags
+            super(Hr_payslip, to_restore).write({
+                'z_original_retirement_date': False,
+                'z_original_contract_date_end': False,
+                'z_contract_dates_from_liquidation': False,
+            })
+
     # Eliminar históricos de vacaciones y prima cuando la liquidación pase a Borrador o Cancelado y al reversar contabilización del lote
     def write(self, vals):
         history = self.env['hr.payslip']
+        contrato_to_restore = self.env['hr.payslip']
         if 'state' in vals and vals['state'] in ('draft', 'cancel'):
             history = self.filtered(lambda p: p.state not in ('draft', 'cancel'))
+            contrato_to_restore = history.filtered(
+                lambda p: p.struct_id.process == 'contrato' and p.z_contract_dates_from_liquidation)
         res = super().write(vals)
         if history:
             self.env['hr.vacation'].search([('payslip', 'in', history.ids)]).unlink()
             self.env['hr.history.prima'].search([('payslip', 'in', history.ids)]).unlink()
+        if contrato_to_restore:
+            contrato_to_restore.restore_contract_dates_liquidation()
         return res
 
     # Campo computado para traer solo contratos activos
@@ -1540,6 +1581,7 @@ class Hr_payslip(models.Model):
         return super(Hr_payslip, self).action_payslip_draft()
 
     def unlink(self):
+        self.restore_contract_dates_liquidation()
         self.delete_payslip_account_moves()
         return super(Hr_payslip, self).unlink()
 
@@ -1773,9 +1815,7 @@ class Hr_payslip(models.Model):
                 if info_cesantias:
                     self.env['hr.history.cesantias'].create(info_cesantias)
 
-                obj_contrato = self.env['hr.version'].search([('id','=',record.version_id.id)])
-                values_update = {'retirement_date':record.date_liquidacion}
-                obj_contrato.write(values_update)
+                record.apply_contract_dates_liquidation()
         #return res
 
             #Validar Historico de cesantias/int.cesantias a tener encuenta
