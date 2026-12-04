@@ -15,7 +15,7 @@
     # Check https://github.com/odoo/odoo/blob/13.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Human Resources/Payroll',
-    'version': '19.0.2.1.3',
+    'version': '19.0.3.0.1',
     'icon': '/zue_hr_payroll/static/description/icon.png',
 
     # any module necessary for this one to work correctly
@@ -85,6 +85,7 @@
             'zue_hr_payroll/static/src/**/*',
         ],
     },
+    'post_init_hook': 'post_init_hook',
     'license': 'LGPL-3',
     'zue_functional': {
         'area': 'Talento humano y nómina',
@@ -93,7 +94,7 @@
             'Calcula nómina colombiana, acumulados y retención en la fuente, conservando el tipo de contrato colombiano en el detalle.',
             'Configura reglas de deducción tributaria, tipos de impuesto y sustitución patronal.',
             'Conserva el histórico de ausencias y los motivos de retiro registrados como texto en las liquidaciones.',
-            'Genera nómina electrónica y notas de ajuste.',
+            'Genera nómina electrónica y notas de ajuste, e incluye sus plantillas XML y servicios web sin depender de la facturación electrónica.',
             'Permite filtrar resultados de nómina electrónica y notas de ajuste por estado: todos, aceptados o fallidos.',
             'Restringir eliminación de registros en la grilla de nómina electrónica cuando el proceso se encuentre en estado finalizado',
             'Valida que la cuenta bancaria principal tenga banco y código BIC antes de generar el plano de nómina.',
