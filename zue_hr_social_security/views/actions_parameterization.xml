@@ -10,6 +10,7 @@
                 <xpath expr="//group[@name='social_media']" position="before">
                     <group string="Nómina - Seguridad Social" name="social_security_payroll">
                         <field name="exonerated_law_1607"/>
+                        <field name="z_pila_operator"/>
                         <field name="entity_arp_id"/>
                         <field name="type_contributor"/>
                     </group>

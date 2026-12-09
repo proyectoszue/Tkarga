@@ -328,3 +328,4 @@ class ResConfigSettingsProvisionsCalculationDetail(models.TransientModel):
     _inherit = 'res.config.settings'
 
     z_show_provisions_calculation_detail = fields.Boolean(string='Mostrar detalle del cálculo en provisiones', config_parameter='zue_hr_social_security.z_show_provisions_calculation_detail', default=False)
+    z_retirement_date_social_security = fields.Boolean(related='company_id.z_retirement_date_social_security', string='Tomar fecha de retiro para Seguridad Social', readonly=False)

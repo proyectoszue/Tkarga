@@ -89,7 +89,24 @@ class hr_executing_provisions(models.Model):
     def _compute_display_name(self):
         for record in self:
             record.display_name = "Periodo {}-{}".format(record.month,str(record.year))
-  
+
+    def get_apprenticeship_vacation(self, version, date_start, date_end):
+        # Cruce en el mismo mes: aprendizaje/sostenimiento cerrado + otro contrato del empleado (solo vacaciones)
+        if version.contract_type != 'aprendizaje' or version.modality_salary != 'sostenimiento':
+            return False
+        contract_end = version.retirement_date or version.contract_date_end
+        if not contract_end or contract_end < date_start or contract_end > date_end:
+            return False
+        if version.id == version.employee_id.version_id.id:
+            return False
+        other_payslip = self.env['hr.payslip'].search([
+            ('state', '=', 'validated'), ('employee_id', '=', version.employee_id.id),
+            ('version_id', '!=', version.id), ('company_id', '=', self.env.company.id),
+            '|',
+            '&', ('date_from', '>=', date_start), ('date_from', '<=', date_end),
+            '&', ('date_to', '>=', date_start), ('date_to', '<=', date_end)], limit=1)
+        return bool(other_payslip)
+
     def executing_provisions_savepoint(self,date_start,date_end,struct_vacaciones,struct_prima,struct_cesantias,struct_intcesantias,versions):
         with self.env.cr.savepoint():
             for obj_version in versions:
@@ -231,13 +248,14 @@ class hr_executing_provisions(models.Model):
                              ('contributor_subtype', '=', obj_subtipo_coti.id)], limit=1)
                         if not obj_parameterization_contributors:
                             raise ValidationError(_('No hay parametrización de cotizantes para el tipo y subtipo configurados. Por favor verifique.'))
-                        if not obj_parameterization_contributors.liquidated_provisions:
+                        vacation_only = self.get_apprenticeship_vacation(version, date_start, date_end)
+                        if not obj_parameterization_contributors.liquidated_provisions and not vacation_only:
                             # Si el cotizante no liquida provisiones (p. ej. aprendiz SENA lectiva), se omite sin generar error ni advertencia
                             obj_provision.action_payslip_cancel()
                             obj_provision.unlink()
                             continue
 
-                        if len(obj_parameterization_contributors) > 0 and obj_parameterization_contributors.liquidated_provisions:
+                        if len(obj_parameterization_contributors) > 0 and obj_parameterization_contributors.liquidated_provisions and not vacation_only:
                             if version.modality_salary != 'integral':
                                 #Cesantias
                                 obj_provision.write({'struct_id': struct_cesantias.id})
@@ -248,6 +266,7 @@ class hr_executing_provisions(models.Model):
                                 #Prima
                                 obj_provision.write({'struct_id': struct_prima.id})
                                 localdict,result_prima = obj_provision._get_payslip_lines_prima(inherit_contrato=1)
+                        if (len(obj_parameterization_contributors) > 0 and obj_parameterization_contributors.liquidated_provisions) or vacation_only:
                             #Vacaciones
                             obj_provision.write({'struct_id': struct_vacaciones.id})
                             localdict,result_vac = obj_provision.with_context(z_vacation_contract_line_zero=True)._get_payslip_lines_vacation(inherit_contrato=1)

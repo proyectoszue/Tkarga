@@ -278,10 +278,10 @@ class hr_payroll_social_security(models.Model):
                             #Obtener si es un ingreso o un retiro
                             if payslip.version_id.contract_date_start:
                                 nIngreso = True if payslip.version_id.contract_date_start.month == date_start.month and payslip.version_id.contract_date_start.year == date_start.year else False
-                            if payslip.version_id.retirement_date:
-                                nRetiro = True if payslip.version_id.retirement_date.month == date_start.month and payslip.version_id.retirement_date.year == date_start.year else False
-                            if payslip.version_id.date_end and nRetiro == False:
-                                nRetiro = True if payslip.version_id.date_end.month == date_start.month and payslip.version_id.date_end.year == date_start.year else False
+                            # Fecha de retiro o de finalización del contrato según ajustes de nómina
+                            date_retirement = payslip.version_id.retirement_date if self.company_id.z_retirement_date_social_security else payslip.version_id.contract_date_end
+                            if date_retirement:
+                                nRetiro = True if date_retirement.month == date_start.month and date_retirement.year == date_start.year else False
                             #Obtener dias laborados normales
                             for days in payslip.worked_days_line_ids:
                                 nDiasLiquidados	+= days.number_of_days if days.work_entry_type_id.code in ('WORK100','COMPENSATORIO') else 0
