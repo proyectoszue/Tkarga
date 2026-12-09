@@ -15,7 +15,7 @@
     # Check https://github.com/odoo/odoo/blob/13.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Human Resources/Payroll',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.3.0',
     'icon': '/zue_hr_social_security/static/description/icon.png',
 
     # any module necessary for this one to work correctly
@@ -47,6 +47,8 @@
             'Configura sucursales, centros de trabajo y contabilización del cierre mensual.',
             'Genera consolidados de provisiones y procesos de nómina electrónica relacionados.',
             'Muestra el detalle de cómo se calculó cada provisión en el modal de ejecución (activable en Ajustes).',
+            'Permite elegir en Ajustes si la novedad de retiro usa la fecha de retiro o la de finalización del contrato.',
+            'Permite parametrizar el operador PILA de la compañía y ajusta el código ARL del plano según el operador.',
         ],
         'reports': [
             'Informe seguridad social',

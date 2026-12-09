@@ -152,6 +152,7 @@ class hr_payroll_social_security(models.Model):
         nValorNomina = 0
         cant_detalle = 1
         detalle_part = ''
+        cCodigoARPEncabezado = cCodigoEntidadARP
         cTipoRegistro = '02'
         if self.presentation_form != 'U':
             if self.work_center_social_security_id:
@@ -483,6 +484,9 @@ class hr_payroll_social_security(models.Model):
             cCodigoEntidadARP = left(self.company_id.entity_arp_id.code_pila_eps+' '*6,6) if not entity_arp or not entity_arp.code_pila_eps else left(entity_arp.code_pila_eps+' '*6,6)
             if (not item.TerceroARP and item.version_id.contract_type == 'aprendizaje') or (item.nValorUPC > 0 and item.dependent_upc_id):
                 cCodigoEntidadARP = ' ' * 6
+            # Asopagos no recibe en el detalle el código ARL ya informado en el encabezado
+            if self.company_id.z_pila_operator == 'asopagos' and cCodigoEntidadARP == cCodigoARPEncabezado:
+                cCodigoEntidadARP = ' ' * 6
 
             if item.nValorUPC > 0 and item.dependent_upc_id:
                 cNivelRiesgo = ' '
@@ -494,10 +498,8 @@ class hr_payroll_social_security(models.Model):
 
             #------Fechas
             cFechaIngreso = item.version_id.contract_date_start.strftime('%Y-%m-%d') if item.nIngreso and item.nDiasLiquidados > 0 and item.version_id.contract_date_start else ' '*10
-            if not item.version_id.retirement_date:
-                cFechaRetiro = item.version_id.date_end.strftime('%Y-%m-%d') if item.nRetiro and item.nDiasLiquidados > 0 and item.version_id.date_end else ' ' * 10
-            else:
-                cFechaRetiro = item.version_id.retirement_date.strftime('%Y-%m-%d') if item.nRetiro and item.nDiasLiquidados > 0 and item.version_id.retirement_date else ' '*10
+            date_retirement = item.version_id.retirement_date if self.company_id.z_retirement_date_social_security else item.version_id.contract_date_end
+            cFechaRetiro = date_retirement.strftime('%Y-%m-%d') if item.nRetiro and item.nDiasLiquidados > 0 and date_retirement else ' '*10
             cFechaInicioVSP = obj_change_wage.date_start.strftime('%Y-%m-%d') if len(obj_change_wage) > 0 and item.nDiasLiquidados > 0 else ' '*10
             cFechaInicioVSP = ' '*10 if obj_tipo_coti.code == '51' else cFechaInicioVSP
             cFechaInicioSLN = item.dFechaInicioSLN.strftime('%Y-%m-%d') if item.dFechaInicioSLN else ' '*10
