@@ -52,7 +52,7 @@
                                 </tr>
                             </thead>
                             <tbody class="invoice_tbody">
-                                <t t-set="value_neto" t-value="0" > </t>
+                                <t t-set="value_neto" t-value="o.line_ids.filtered(lambda line: line.code == 'NET').total"/>
                                 <tr t-foreach="o.line_ids" t-as="l">
                                     <span t-if="not l.category_id.name in ['Neto','Bruto']">
                                         <td><span t-field="l.name"/></td>                                    
@@ -66,7 +66,6 @@
                                             </t>
                                         </td>
                                         <td class="text-right"><span t-esc="l.total" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.company_id.currency_id}"/></td>                                       
-                                        <t t-set="value_neto" t-value="value_neto + l.total" > </t>
                                     </span>
                                 </tr>
                             </tbody>
