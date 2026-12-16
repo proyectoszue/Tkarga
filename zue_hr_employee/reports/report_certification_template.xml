@@ -9,7 +9,7 @@
                     <t t-set="employee_gender" t-value="version_full.sex or version_full.employee_id.sex or ''"/>
                     <t t-set="cp" t-value="m.get_hr_labor_certificate_template()"/>
                     <t t-set="cert_end_date" t-value="version_full.retirement_date or o.contract_date_end"/>
-                    <t t-set="cert_end_date" t-value="False if o.contract_type == 'fijo' and cert_end_date and m.date_generation and cert_end_date &gt; m.date_generation else cert_end_date"/>
+                    <t t-set="cert_end_date" t-value="False if version_full.contract_type == 'fijo' and cert_end_date and m.date_generation and cert_end_date &gt; m.date_generation else cert_end_date"/>
                     <t t-if="cp.type_header_footer == 'default'">
                         <t t-set="company" t-value="o.employee_id.company_id"/>
                         <div class="header">
