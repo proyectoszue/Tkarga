@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Captura el pegado para conservar los separadores de línea -->
+    <t t-inherit="web.SearchBar" t-inherit-mode="extension">
+        <xpath expr="//input[hasclass('o_searchview_input')]" position="attributes">
+            <attribute name="t-on-paste">onSearchPaste</attribute>
+        </xpath>
+    </t>
+
+    <!-- Opción "Buscar ID en lista" en el autocompletado -->
+    <t t-inherit="web.SearchBar.QuickSearchItems" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='item.isAddCustomFilterButton']" position="before">
+            <t t-if="item.isZueSearchIds">Buscar <b>ID</b> en lista: <b class="fst-italic text-primary" t-esc="item.ids.length"/> registros</t>
+        </xpath>
+        <xpath expr="//t[@t-if='item.isAddCustomFilterButton']" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">item.isAddCustomFilterButton</attribute>
+        </xpath>
+    </t>
+
+</templates>
