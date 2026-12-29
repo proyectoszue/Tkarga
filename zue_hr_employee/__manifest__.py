@@ -15,7 +15,7 @@
     # Check https://github.com/odoo/odoo/blob/13.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Human Resources/Employees',
-    'version': '19.0.3.0.1',
+    'version': '19.0.3.2.0',
     'icon': '/zue_hr_employee/static/description/icon.png',
 
     # any module necessary for this one to work correctly
@@ -72,6 +72,8 @@
             'Gestiona cambios salariales y sanciones de empleados.',
             'Genera carnés y listados de cumpleaños.',
             'Revisa la consistencia entre contactos y empleados.',
+            'Parametriza por año los porcentajes de salud según rangos de salarios mínimos.',
+            'Carga al instalar los datos maestros de nómina (categorías, tipos de cotizante, parámetros anuales, entidades y riesgos).',
         ],
         'reports': [
             'Lista de Cumpleaños',

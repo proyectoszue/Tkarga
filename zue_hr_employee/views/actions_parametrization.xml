@@ -204,6 +204,16 @@
                                     <group string="Tope ley 1393" name="tope_ley_1393" priority="5">
                                         <field name="value_porc_statute_1395"/>
                                     </group>
+                                    <group string="Aportes a salud por rangos (SMMLV)" name="salud_rangos" priority="6" colspan="2">
+                                        <field name="z_health_lines_ids" nolabel="1" colspan="2">
+                                            <list editable="bottom">
+                                                <field name="z_initial_value"/>
+                                                <field name="z_final_value"/>
+                                                <field name="z_percentage_employee"/>
+                                                <field name="z_percentage_company"/>
+                                            </list>
+                                        </field>
+                                    </group>
                                 </group>
                             </page>
                             <page string="Tributario">
