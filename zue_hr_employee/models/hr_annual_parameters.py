@@ -586,6 +586,8 @@ class hr_annual_parameters(models.Model):
     z_upc_lines_ids = fields.One2many('zue.upc.annual.parameters', 'z_upc_id', string='Líneas UPC')
     # Grilla Fondo de solidaridad y subsistencia
     z_fds_lines_ids = fields.One2many('zue.fds.annual.parameters', 'z_fds_id', string='Líneas Fondo de solidaridad y subsistencia')
+    # Grilla Salud
+    z_health_lines_ids = fields.One2many('zue.health.annual.parameters', 'z_health_id', string='Líneas Salud')
 
     @api.depends('year')
     def _compute_display_name(self):
@@ -684,3 +686,14 @@ class zue_upc_annual_parameters(models.Model):
         # z_reform_change = fields.Boolean('Cambio de reforma')
         z_porcentage_solidarity_fund = fields.Float('Porcentaje Fondo de solidaridad')
         z_porcentage_subsistence_fund = fields.Float('Porcentaje Fondo de subsistencia')
+
+class zue_health_annual_parameters(models.Model):
+    _name = 'zue.health.annual.parameters'
+    _description = 'Parámetros anuales Salud'
+    _order = 'z_initial_value'
+
+    z_health_id = fields.Many2one('hr.annual.parameters', string='Salud', ondelete='cascade')
+    z_initial_value = fields.Float('Rango inicial', help='Cantidad de salarios mínimos a partir de la cual aplica el rango, sin incluir este valor.')
+    z_final_value = fields.Float('Rango final', help='Cantidad de salarios mínimos hasta la cual aplica el rango, incluyendo este valor.')
+    z_percentage_employee = fields.Float('Porcentaje de salud empleado', help='Porcentaje que se descuenta al empleado sobre todo el IBC del mes.')
+    z_percentage_company = fields.Float('Porcentaje de salud empresa', help='Porcentaje de salud a cargo de la empresa para el rango.')
